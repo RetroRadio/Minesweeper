@@ -1,0 +1,15 @@
+.board-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.board {
+  display: grid;
+  gap: 0;
+  border: 3px solid #808080;
+  background: #c0c0c0;
+  padding: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}

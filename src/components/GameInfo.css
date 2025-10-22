@@ -1,0 +1,93 @@
+.game-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.info-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  background: #c0c0c0;
+  padding: 15px 30px;
+  border: 3px solid #808080;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.counter .label {
+  font-size: 16px;
+}
+
+.counter .value {
+  background: #000;
+  color: #ff0000;
+  padding: 5px 15px;
+  border-radius: 3px;
+  font-family: 'Courier New', monospace;
+  min-width: 50px;
+  text-align: center;
+}
+
+.reset-btn {
+  width: 50px;
+  height: 50px;
+  font-size: 32px;
+  border: 2px solid #808080;
+  background: linear-gradient(135deg, #e0e0e0 0%, #c0c0c0 100%);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reset-btn:hover {
+  background: linear-gradient(135deg, #f0f0f0 0%, #d0d0d0 100%);
+  transform: scale(1.05);
+}
+
+.reset-btn:active {
+  transform: scale(0.95);
+}
+
+.status-message {
+  font-size: 24px;
+  font-weight: bold;
+  padding: 10px 30px;
+  border-radius: 4px;
+  animation: fadeIn 0.3s;
+}
+
+.status-message.won {
+  background: #4caf50;
+  color: white;
+}
+
+.status-message.lost {
+  background: #f44336;
+  color: white;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

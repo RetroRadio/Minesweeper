@@ -1,0 +1,41 @@
+.difficulty-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.difficulty-selector label {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.difficulty-btn {
+  padding: 10px 20px;
+  border: 2px solid #808080;
+  background: linear-gradient(135deg, #e0e0e0 0%, #c0c0c0 100%);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  border-radius: 4px;
+}
+
+.difficulty-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f0f0f0 0%, #d0d0d0 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.difficulty-btn.active {
+  background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+  color: white;
+  border-color: #357abd;
+}
+
+.difficulty-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
