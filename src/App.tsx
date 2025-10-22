@@ -174,6 +174,47 @@ function App() {
     setMinesRemaining(DIFFICULTY_CONFIG[difficulty].mines - flaggedCount);
   };
 
+  // Handle chord click (middle-click or ctrl+click on revealed number)
+  // Reveals all unflagged neighbors if correct number of flags are placed
+  const handleChordClick = (row: number, col: number) => {
+    if (status === 'won' || status === 'lost') return;
+
+    const cell = board[row][col];
+
+    // Only works on revealed numbered cells
+    if (!cell.isRevealed || cell.neighborMines === 0) return;
+
+    const neighbors = getNeighbors(board, row, col);
+    const flaggedNeighbors = neighbors.filter(n => n.isFlagged);
+
+    // Only chord if the correct number of flags are placed
+    if (flaggedNeighbors.length !== cell.neighborMines) return;
+
+    let newBoard = board;
+    let hitMine = false;
+
+    // Reveal all unflagged neighbors
+    for (const neighbor of neighbors) {
+      if (!neighbor.isRevealed && !neighbor.isFlagged) {
+        if (neighbor.isMine) {
+          hitMine = true;
+          newBoard = revealAllMines(newBoard);
+          break;
+        } else {
+          newBoard = revealCell(newBoard, neighbor.row, neighbor.col);
+        }
+      }
+    }
+
+    setBoard(newBoard);
+
+    if (hitMine) {
+      setStatus('lost');
+    } else if (checkWinCondition(newBoard)) {
+      setStatus('won');
+    }
+  };
+
   return (
     <div className="App">
       <h1>💣 Minesweeper</h1>
@@ -195,6 +236,7 @@ function App() {
         board={board}
         onLeftClick={handleLeftClick}
         onRightClick={handleRightClick}
+        onChordClick={handleChordClick}
       />
     </div>
   );

@@ -5,11 +5,18 @@ interface CellProps {
   cell: CellType;
   onLeftClick: (row: number, col: number) => void;
   onRightClick: (row: number, col: number) => void;
+  onChordClick?: (row: number, col: number) => void;
 }
 
-const Cell = ({ cell, onLeftClick, onRightClick }: CellProps) => {
-  const handleClick = () => {
-    if (!cell.isRevealed && !cell.isFlagged) {
+const Cell = ({ cell, onLeftClick, onRightClick, onChordClick }: CellProps) => {
+  const handleClick = (e: React.MouseEvent) => {
+    // Middle click or Ctrl+Click on revealed cell = chord click
+    if ((e.button === 1 || (e.button === 0 && e.ctrlKey)) && cell.isRevealed && cell.neighborMines > 0) {
+      e.preventDefault();
+      if (onChordClick) {
+        onChordClick(cell.row, cell.col);
+      }
+    } else if (e.button === 0 && !cell.isRevealed && !cell.isFlagged) {
       onLeftClick(cell.row, cell.col);
     }
   };
@@ -18,6 +25,12 @@ const Cell = ({ cell, onLeftClick, onRightClick }: CellProps) => {
     e.preventDefault();
     if (!cell.isRevealed) {
       onRightClick(cell.row, cell.col);
+    }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (e.button === 1) {
+      e.preventDefault(); // Prevent default middle-click behavior
     }
   };
 
@@ -66,6 +79,7 @@ const Cell = ({ cell, onLeftClick, onRightClick }: CellProps) => {
     <div
       className={getCellClassName()}
       onClick={handleClick}
+      onMouseDown={handleMouseDown}
       onContextMenu={handleRightClick}
     >
       {getCellContent()}

@@ -6,9 +6,10 @@ interface BoardProps {
   board: CellType[][];
   onLeftClick: (row: number, col: number) => void;
   onRightClick: (row: number, col: number) => void;
+  onChordClick?: (row: number, col: number) => void;
 }
 
-const Board = ({ board, onLeftClick, onRightClick }: BoardProps) => {
+const Board = ({ board, onLeftClick, onRightClick, onChordClick }: BoardProps) => {
   return (
     <div className="board-container">
       <div
@@ -25,6 +26,7 @@ const Board = ({ board, onLeftClick, onRightClick }: BoardProps) => {
               cell={cell}
               onLeftClick={onLeftClick}
               onRightClick={onRightClick}
+              onChordClick={onChordClick}
             />
           ))
         )}
