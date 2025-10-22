@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Difficulty, DIFFICULTY_CONFIG, Cell, GameStatus } from './types';
+import { Difficulty, DIFFICULTY_CONFIG, Cell, GameStatus, UserStats } from './types';
 import { initializeBoard, getNeighbors } from './game/boardUtils';
 import { generateSolvableBoard } from './game/mineGenerator';
+import { signInAnonymous, onAuthChange } from './services/authService';
+import { getUserStats, saveGameResult } from './services/statsService';
 import Board from './components/Board';
 import DifficultySelector from './components/DifficultySelector';
 import GameInfo from './components/GameInfo';
+import StatsDisplay from './components/StatsDisplay';
 import './App.css';
 
 // Import test utility for development/testing (available in browser console)
@@ -17,6 +20,37 @@ function App() {
   const [minesRemaining, setMinesRemaining] = useState(DIFFICULTY_CONFIG['beginner'].mines);
   const [timer, setTimer] = useState(0);
   const [firstClick, setFirstClick] = useState(true);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userStats, setUserStats] = useState<UserStats | null>(null);
+
+  // Authentication effect - sign in anonymously on mount
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        // Check if already signed in
+        const unsubscribe = onAuthChange(async (user) => {
+          if (user) {
+            setUserId(user.uid);
+            // Load user stats
+            const stats = await getUserStats(user.uid);
+            setUserStats(stats);
+          } else {
+            // Sign in anonymously if not signed in
+            const signedInUser = await signInAnonymous();
+            setUserId(signedInUser.uid);
+            const stats = await getUserStats(signedInUser.uid);
+            setUserStats(stats);
+          }
+        });
+
+        return unsubscribe;
+      } catch (error) {
+        console.error('Auth initialization error:', error);
+      }
+    };
+
+    initAuth();
+  }, []);
 
   // Timer effect
   useEffect(() => {
@@ -27,6 +61,24 @@ function App() {
       return () => clearInterval(interval);
     }
   }, [status]);
+
+  // Save game result when game ends
+  useEffect(() => {
+    const saveResult = async () => {
+      if ((status === 'won' || status === 'lost') && userId) {
+        try {
+          await saveGameResult(userId, difficulty, status === 'won', timer);
+          // Reload stats
+          const stats = await getUserStats(userId);
+          setUserStats(stats);
+        } catch (error) {
+          console.error('Error saving game result:', error);
+        }
+      }
+    };
+
+    saveResult();
+  }, [status, userId, difficulty, timer]);
 
   // Reset game
   const resetGame = () => {
@@ -231,6 +283,10 @@ function App() {
         status={status}
         onReset={resetGame}
       />
+
+      {userStats && (
+        <StatsDisplay stats={userStats} currentDifficulty={difficulty} />
+      )}
 
       <Board
         board={board}

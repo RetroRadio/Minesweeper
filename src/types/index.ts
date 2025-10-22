@@ -41,3 +41,26 @@ export interface GameState {
   minesRemaining: number;
   firstClick: boolean;
 }
+
+// User statistics for each difficulty
+export interface DifficultyStats {
+  gamesPlayed: number;
+  gamesWon: number;
+  bestTime: number | null; // in seconds, null if never won
+}
+
+// All user statistics
+export interface UserStats {
+  beginner: DifficultyStats;
+  intermediate: DifficultyStats;
+  expert: DifficultyStats;
+}
+
+// Leaderboard entry
+export interface LeaderboardEntry {
+  userId: string;
+  username: string;
+  time: number;
+  difficulty: Difficulty;
+  timestamp: number;
+}
