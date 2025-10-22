@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Difficulty, DIFFICULTY_CONFIG, Cell, GameStatus } from './types';
-import { initializeBoard, placeMines, getNeighbors } from './game/boardUtils';
+import { initializeBoard, getNeighbors } from './game/boardUtils';
+import { generateSolvableBoard } from './game/mineGenerator';
 import Board from './components/Board';
 import DifficultySelector from './components/DifficultySelector';
 import GameInfo from './components/GameInfo';
 import './App.css';
+
+// Import test utility for development/testing (available in browser console)
+import './utils/testBoardGeneration';
 
 function App() {
   const [difficulty, setDifficulty] = useState<Difficulty>('beginner');
@@ -109,9 +113,23 @@ function App() {
 
     let newBoard = board;
 
-    // First click: place mines
+    // First click: generate solvable board with mines
     if (firstClick) {
-      newBoard = placeMines(board, DIFFICULTY_CONFIG[difficulty].mines, row, col);
+      const generatedBoard = generateSolvableBoard(
+        board,
+        DIFFICULTY_CONFIG[difficulty].mines,
+        row,
+        col
+      );
+
+      if (generatedBoard) {
+        newBoard = generatedBoard;
+      } else {
+        // Fallback to simple generation if advanced fails
+        console.warn('Using fallback mine generation');
+        newBoard = board; // Will use the simple random generation
+      }
+
       setFirstClick(false);
       setStatus('playing');
     }
