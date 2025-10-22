@@ -64,3 +64,60 @@ export interface LeaderboardEntry {
   difficulty: Difficulty;
   timestamp: number;
 }
+
+// ============================================================================
+// MULTIPLAYER DATA STRUCTURES (Phase 3 - Infrastructure Planning)
+// ============================================================================
+// These interfaces define the data structures for future multiplayer features.
+// They are not yet implemented but provide a clear architecture for expansion.
+
+// Multiplayer game modes
+export type MultiplayerMode = 'cooperative' | 'competitive' | 'turnBased';
+
+// Game room status
+export type RoomStatus = 'waiting' | 'active' | 'finished';
+
+// Player in a multiplayer game
+export interface MultiplayerPlayer {
+  userId: string;
+  username: string;
+  isReady: boolean;
+  score?: number; // For competitive mode
+  joinedAt: number;
+}
+
+// Multiplayer game room settings
+export interface GameRoomSettings {
+  difficulty: Difficulty;
+  mode: MultiplayerMode;
+  maxPlayers: number;
+  isPrivate: boolean;
+  createdBy: string;
+  createdAt: number;
+}
+
+// Multiplayer game room
+export interface GameRoom {
+  roomId: string;
+  settings: GameRoomSettings;
+  players: Record<string, MultiplayerPlayer>; // userId -> Player
+  boardState: {
+    cells: Cell[][];
+    revealedCells: Set<string>; // "row,col" format
+    flaggedCells: Set<string>;
+  };
+  currentTurn?: string; // userId for turn-based mode
+  status: RoomStatus;
+  startedAt?: number;
+  finishedAt?: number;
+  winner?: string; // userId
+}
+
+// Real-time game update event
+export interface GameUpdateEvent {
+  type: 'cellRevealed' | 'cellFlagged' | 'playerJoined' | 'playerLeft' | 'gameStarted' | 'gameEnded';
+  roomId: string;
+  playerId: string;
+  timestamp: number;
+  data: any; // Event-specific data
+}
