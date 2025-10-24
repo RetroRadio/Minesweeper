@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Difficulty, DIFFICULTY_CONFIG, Cell, GameStatus, UserStats } from './types';
+import { Difficulty, DIFFICULTY_CONFIG, DifficultyConfig, Cell, GameStatus, UserStats } from './types';
 import { initializeBoard, getNeighbors } from './game/boardUtils';
 import { generateSolvableBoard } from './game/mineGenerator';
 import { signInAnonymous, onAuthChange } from './services/authService';
@@ -9,6 +9,7 @@ import DifficultySelector from './components/DifficultySelector';
 import GameInfo from './components/GameInfo';
 import StatsDisplay from './components/StatsDisplay';
 import KeyboardHelp from './components/KeyboardHelp';
+import CustomBoardConfig from './components/CustomBoardConfig';
 import './App.css';
 
 // Import test utility for development/testing (available in browser console)
@@ -16,6 +17,7 @@ import './utils/testBoardGeneration';
 
 function App() {
   const [difficulty, setDifficulty] = useState<Difficulty>('beginner');
+  const [customConfig, setCustomConfig] = useState<DifficultyConfig>(DIFFICULTY_CONFIG.custom);
   const [board, setBoard] = useState<Cell[][]>(() => initializeBoard('beginner'));
   const [status, setStatus] = useState<GameStatus>('idle');
   const [minesRemaining, setMinesRemaining] = useState(DIFFICULTY_CONFIG['beginner'].mines);
@@ -106,12 +108,18 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [difficulty, status]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Get current config (use custom config if custom difficulty)
+  const getCurrentConfig = (): DifficultyConfig => {
+    return difficulty === 'custom' ? customConfig : DIFFICULTY_CONFIG[difficulty];
+  };
+
   // Reset game
   const resetGame = () => {
-    const newBoard = initializeBoard(difficulty);
+    const config = getCurrentConfig();
+    const newBoard = initializeBoard(difficulty === 'custom' ? customConfig : difficulty);
     setBoard(newBoard);
     setStatus('idle');
-    setMinesRemaining(DIFFICULTY_CONFIG[difficulty].mines);
+    setMinesRemaining(config.mines);
     setTimer(0);
     setFirstClick(true);
   };
@@ -119,12 +127,29 @@ function App() {
   // Change difficulty
   const handleDifficultyChange = (newDifficulty: Difficulty) => {
     setDifficulty(newDifficulty);
-    const newBoard = initializeBoard(newDifficulty);
+    const config = newDifficulty === 'custom' ? customConfig : DIFFICULTY_CONFIG[newDifficulty];
+    const newBoard = initializeBoard(config);
     setBoard(newBoard);
     setStatus('idle');
-    setMinesRemaining(DIFFICULTY_CONFIG[newDifficulty].mines);
+    setMinesRemaining(config.mines);
     setTimer(0);
     setFirstClick(true);
+  };
+
+  // Handle custom config change
+  const handleCustomConfigChange = (newConfig: DifficultyConfig) => {
+    setCustomConfig(newConfig);
+    // Update custom difficulty config
+    DIFFICULTY_CONFIG.custom = newConfig;
+    // If currently on custom, reset the game with new config
+    if (difficulty === 'custom') {
+      const newBoard = initializeBoard(newConfig);
+      setBoard(newBoard);
+      setStatus('idle');
+      setMinesRemaining(newConfig.mines);
+      setTimer(0);
+      setFirstClick(true);
+    }
   };
 
   // Reveal cell recursively (flood fill for empty cells)
@@ -302,6 +327,14 @@ function App() {
         onDifficultyChange={handleDifficultyChange}
         disabled={status === 'playing'}
       />
+
+      {difficulty === 'custom' && (
+        <CustomBoardConfig
+          config={customConfig}
+          onConfigChange={handleCustomConfigChange}
+          disabled={status === 'playing'}
+        />
+      )}
 
       <GameInfo
         minesRemaining={minesRemaining}

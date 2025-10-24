@@ -28,6 +28,7 @@ export const getUserStats = async (userId: string): Promise<UserStats> => {
       return {
         beginner: data.beginner || getDefaultStats(),
         intermediate: data.intermediate || getDefaultStats(),
+        custom: data.custom || getDefaultStats(),
         expert: data.expert || getDefaultStats(),
       };
     }
@@ -99,4 +100,5 @@ const getDefaultUserStats = (): UserStats => ({
   beginner: getDefaultStats(),
   intermediate: getDefaultStats(),
   expert: getDefaultStats(),
+  custom: getDefaultStats(),
 });

@@ -1,0 +1,252 @@
+.custom-board-config {
+  margin: 15px 0;
+  width: 100%;
+  max-width: 600px;
+}
+
+.custom-config-toggle {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+  color: white;
+  border: 2px solid #8e44ad;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  width: 100%;
+  max-width: 300px;
+}
+
+.custom-config-toggle:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a569c7 0%, #9b59b6 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(155, 89, 182, 0.4);
+}
+
+.custom-config-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.custom-config-panel {
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #9b59b6;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.custom-config-panel h3 {
+  margin: 0 0 20px 0;
+  color: #8e44ad;
+  font-size: 18px;
+  text-align: center;
+}
+
+.config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.config-field label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+.config-field input {
+  padding: 8px 12px;
+  border: 2px solid #ddd;
+  border-radius: 4px;
+  font-size: 16px;
+  font-family: 'Courier New', monospace;
+  transition: border-color 0.2s;
+}
+
+.config-field input:focus {
+  outline: none;
+  border-color: #9b59b6;
+}
+
+.config-field input:disabled {
+  background: #f5f5f5;
+  cursor: not-allowed;
+}
+
+.field-hint {
+  font-size: 12px;
+  color: #666;
+  font-style: italic;
+}
+
+.config-info {
+  background: rgba(155, 89, 182, 0.1);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  border-radius: 4px;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+.config-info p {
+  margin: 5px 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.warning-message {
+  background: rgba(255, 193, 7, 0.2);
+  border: 1px solid rgba(255, 193, 7, 0.6);
+  border-radius: 4px;
+  padding: 10px;
+  margin-bottom: 15px;
+  font-size: 13px;
+  color: #856404;
+  text-align: center;
+}
+
+.config-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.config-actions button {
+  padding: 10px 20px;
+  border: 2px solid #9b59b6;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex: 1;
+  max-width: 150px;
+}
+
+.config-actions button:first-child {
+  background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+  color: white;
+}
+
+.config-actions button:first-child:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a569c7 0%, #9b59b6 100%);
+  transform: translateY(-1px);
+}
+
+.config-actions button:last-child {
+  background: white;
+  color: #9b59b6;
+}
+
+.config-actions button:last-child:hover:not(:disabled) {
+  background: rgba(155, 89, 182, 0.1);
+}
+
+.config-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-color-scheme: dark) {
+  .custom-config-panel {
+    background: rgba(50, 50, 50, 0.95);
+    border-color: #9b59b6;
+  }
+
+  .custom-config-panel h3 {
+    color: #a569c7;
+  }
+
+  .config-field label {
+    color: #ddd;
+  }
+
+  .config-field input {
+    background: #333;
+    color: #fff;
+    border-color: #555;
+  }
+
+  .config-field input:focus {
+    border-color: #a569c7;
+  }
+
+  .config-info {
+    background: rgba(155, 89, 182, 0.2);
+    border-color: rgba(155, 89, 182, 0.5);
+  }
+
+  .config-info p {
+    color: #ddd;
+  }
+
+  .config-actions button:last-child {
+    background: #333;
+    color: #a569c7;
+  }
+
+  .config-actions button:last-child:hover:not(:disabled) {
+    background: rgba(155, 89, 182, 0.2);
+  }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .custom-config-panel {
+    padding: 15px;
+  }
+
+  .custom-config-panel h3 {
+    font-size: 16px;
+  }
+
+  .config-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .config-actions {
+    flex-direction: column;
+  }
+
+  .config-actions button {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .custom-config-toggle {
+    font-size: 13px;
+    padding: 8px 16px;
+  }
+
+  .custom-config-panel {
+    padding: 12px;
+  }
+
+  .config-field input {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+}

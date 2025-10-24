@@ -1,10 +1,14 @@
-import { Cell, Difficulty, DIFFICULTY_CONFIG } from '../types';
+import { Cell, Difficulty, DifficultyConfig, DIFFICULTY_CONFIG } from '../types';
 
 /**
  * Initialize an empty board without mines
+ * Can accept either a Difficulty preset or a custom DifficultyConfig
  */
-export const initializeBoard = (difficulty: Difficulty): Cell[][] => {
-  const config = DIFFICULTY_CONFIG[difficulty];
+export const initializeBoard = (difficultyOrConfig: Difficulty | DifficultyConfig): Cell[][] => {
+  const config = typeof difficultyOrConfig === 'string'
+    ? DIFFICULTY_CONFIG[difficultyOrConfig]
+    : difficultyOrConfig;
+
   const board: Cell[][] = [];
 
   for (let row = 0; row < config.rows; row++) {

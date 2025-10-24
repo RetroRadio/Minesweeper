@@ -16,6 +16,7 @@ const DifficultySelector = ({
     { value: 'beginner', label: 'Beginner (9×9)' },
     { value: 'intermediate', label: 'Intermediate (16×16)' },
     { value: 'expert', label: 'Expert (30×16)' },
+    { value: 'custom', label: 'Custom' },
   ];
 
   return (
@@ -24,7 +25,7 @@ const DifficultySelector = ({
       {difficulties.map(({ value, label }) => (
         <button
           key={value}
-          className={`difficulty-btn ${currentDifficulty === value ? 'active' : ''}`}
+          className={`difficulty-btn ${currentDifficulty === value ? 'active' : ''} ${value === 'custom' ? 'custom-btn' : ''}`}
           onClick={() => onDifficultyChange(value)}
           disabled={disabled}
         >
