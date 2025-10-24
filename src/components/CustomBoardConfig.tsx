@@ -9,9 +9,9 @@ interface CustomBoardConfigProps {
 }
 
 const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConfigProps) => {
-  const [rows, setRows] = useState(config.rows);
-  const [cols, setCols] = useState(config.cols);
-  const [mines, setMines] = useState(config.mines);
+  const [rows, setRows] = useState<number | string>(config.rows);
+  const [cols, setCols] = useState<number | string>(config.cols);
+  const [mines, setMines] = useState<number | string>(config.mines);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -21,67 +21,103 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
   }, [config]);
 
   const handleRowsChange = (value: string) => {
-    // Allow empty or partial input during typing
-    if (value === '' || value === '0') {
-      setRows(CUSTOM_BOARD_LIMITS.MIN_ROWS);
+    // Allow empty string for clearing
+    if (value === '') {
+      setRows('');
       return;
     }
 
     const numValue = Number(value);
     if (isNaN(numValue)) return;
 
-    const newRows = Math.max(CUSTOM_BOARD_LIMITS.MIN_ROWS, Math.min(CUSTOM_BOARD_LIMITS.MAX_ROWS, numValue));
-    setRows(newRows);
+    // Allow any number while typing, clamp later on apply
+    setRows(numValue);
 
-    // Adjust mines if needed
-    const maxMines = CUSTOM_BOARD_LIMITS.getMaxMines(newRows, cols);
-    if (mines > maxMines) {
+    // Adjust mines if needed based on valid number
+    const rowsNum = typeof rows === 'string' ? CUSTOM_BOARD_LIMITS.MIN_ROWS : rows;
+    const colsNum = typeof cols === 'string' ? CUSTOM_BOARD_LIMITS.MIN_COLS : cols;
+    const minesNum = typeof mines === 'string' ? CUSTOM_BOARD_LIMITS.MIN_MINES : mines;
+    const maxMines = CUSTOM_BOARD_LIMITS.getMaxMines(numValue || rowsNum, colsNum);
+    if (minesNum > maxMines) {
       setMines(maxMines);
     }
   };
 
   const handleColsChange = (value: string) => {
-    // Allow empty or partial input during typing
-    if (value === '' || value === '0') {
-      setCols(CUSTOM_BOARD_LIMITS.MIN_COLS);
+    // Allow empty string for clearing
+    if (value === '') {
+      setCols('');
       return;
     }
 
     const numValue = Number(value);
     if (isNaN(numValue)) return;
 
-    const newCols = Math.max(CUSTOM_BOARD_LIMITS.MIN_COLS, Math.min(CUSTOM_BOARD_LIMITS.MAX_COLS, numValue));
-    setCols(newCols);
+    // Allow any number while typing, clamp later on apply
+    setCols(numValue);
 
-    // Adjust mines if needed
-    const maxMines = CUSTOM_BOARD_LIMITS.getMaxMines(rows, newCols);
-    if (mines > maxMines) {
+    // Adjust mines if needed based on valid number
+    const rowsNum = typeof rows === 'string' ? CUSTOM_BOARD_LIMITS.MIN_ROWS : rows;
+    const colsNum = typeof cols === 'string' ? CUSTOM_BOARD_LIMITS.MIN_COLS : cols;
+    const minesNum = typeof mines === 'string' ? CUSTOM_BOARD_LIMITS.MIN_MINES : mines;
+    const maxMines = CUSTOM_BOARD_LIMITS.getMaxMines(rowsNum, numValue || colsNum);
+    if (minesNum > maxMines) {
       setMines(maxMines);
     }
   };
 
   const handleMinesChange = (value: string) => {
-    // Allow empty or partial input during typing
-    if (value === '' || value === '0') {
-      setMines(CUSTOM_BOARD_LIMITS.MIN_MINES);
+    // Allow empty string for clearing
+    if (value === '') {
+      setMines('');
       return;
     }
 
     const numValue = Number(value);
     if (isNaN(numValue)) return;
 
-    const maxMines = CUSTOM_BOARD_LIMITS.getMaxMines(rows, cols);
-    const newMines = Math.max(CUSTOM_BOARD_LIMITS.MIN_MINES, Math.min(maxMines, numValue));
-    setMines(newMines);
+    // Allow any number while typing, clamp later on apply
+    setMines(numValue);
   };
 
   const handleApply = () => {
-    onConfigChange({ rows, cols, mines });
+    // Ensure valid numbers, default to minimum if empty or less than minimum
+    let validRows: number;
+    if (typeof rows === 'string' || rows < CUSTOM_BOARD_LIMITS.MIN_ROWS) {
+      validRows = CUSTOM_BOARD_LIMITS.MIN_ROWS;
+    } else if (rows > CUSTOM_BOARD_LIMITS.MAX_ROWS) {
+      validRows = CUSTOM_BOARD_LIMITS.MAX_ROWS;
+    } else {
+      validRows = rows;
+    }
+
+    let validCols: number;
+    if (typeof cols === 'string' || cols < CUSTOM_BOARD_LIMITS.MIN_COLS) {
+      validCols = CUSTOM_BOARD_LIMITS.MIN_COLS;
+    } else if (cols > CUSTOM_BOARD_LIMITS.MAX_COLS) {
+      validCols = CUSTOM_BOARD_LIMITS.MAX_COLS;
+    } else {
+      validCols = cols;
+    }
+
+    const maxMines = CUSTOM_BOARD_LIMITS.getMaxMines(validRows, validCols);
+    let validMines: number;
+    if (typeof mines === 'string' || mines < CUSTOM_BOARD_LIMITS.MIN_MINES) {
+      validMines = CUSTOM_BOARD_LIMITS.MIN_MINES;
+    } else if (mines > maxMines) {
+      validMines = maxMines;
+    } else {
+      validMines = mines;
+    }
+
+    onConfigChange({ rows: validRows, cols: validCols, mines: validMines });
     setIsOpen(false);
   };
 
-  const maxMines = CUSTOM_BOARD_LIMITS.getMaxMines(rows, cols);
-  const totalCells = rows * cols;
+  const rowsNum = typeof rows === 'number' && rows >= CUSTOM_BOARD_LIMITS.MIN_ROWS ? rows : CUSTOM_BOARD_LIMITS.MIN_ROWS;
+  const colsNum = typeof cols === 'number' && cols >= CUSTOM_BOARD_LIMITS.MIN_COLS ? cols : CUSTOM_BOARD_LIMITS.MIN_COLS;
+  const maxMines = CUSTOM_BOARD_LIMITS.getMaxMines(rowsNum, colsNum);
+  const totalCells = rowsNum * colsNum;
 
   return (
     <div className="custom-board-config">
@@ -153,7 +189,7 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
               <strong>Total Cells:</strong> {totalCells.toLocaleString()}
             </p>
             <p>
-              <strong>Mine Density:</strong> {((mines / totalCells) * 100).toFixed(1)}%
+              <strong>Mine Density:</strong> {((Number(mines) || 0) / totalCells * 100).toFixed(1)}%
             </p>
           </div>
 
