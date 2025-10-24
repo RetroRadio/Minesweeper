@@ -4,6 +4,8 @@
   align-items: center;
   gap: 10px;
   margin: 20px 0;
+  width: 100%;
+  max-width: 600px;
 }
 
 .info-panel {
@@ -16,6 +18,7 @@
   border: 3px solid #808080;
   border-radius: 4px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  flex-wrap: wrap;
 }
 
 .counter {
@@ -52,6 +55,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: manipulation;
 }
 
 .reset-btn:hover {
@@ -63,22 +67,30 @@
   transform: scale(0.95);
 }
 
+.reset-btn:focus {
+  outline: 3px solid #4a90e2;
+  outline-offset: 2px;
+}
+
 .status-message {
   font-size: 24px;
   font-weight: bold;
   padding: 10px 30px;
   border-radius: 4px;
   animation: fadeIn 0.3s;
+  text-align: center;
 }
 
 .status-message.won {
   background: #4caf50;
   color: white;
+  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
 }
 
 .status-message.lost {
   background: #f44336;
   color: white;
+  box-shadow: 0 4px 8px rgba(244, 67, 54, 0.4);
 }
 
 @keyframes fadeIn {
@@ -89,5 +101,75 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .game-info {
+    margin: 10px 0;
+  }
+
+  .info-panel {
+    gap: 15px;
+    padding: 12px 20px;
+  }
+
+  .counter {
+    font-size: 16px;
+  }
+
+  .counter .label {
+    font-size: 14px;
+  }
+
+  .counter .value {
+    padding: 4px 12px;
+    min-width: 45px;
+  }
+
+  .reset-btn {
+    width: 45px;
+    height: 45px;
+    font-size: 28px;
+  }
+
+  .status-message {
+    font-size: 20px;
+    padding: 8px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .info-panel {
+    gap: 10px;
+    padding: 10px 15px;
+    justify-content: center;
+  }
+
+  .counter {
+    font-size: 14px;
+    gap: 5px;
+  }
+
+  .counter .label {
+    font-size: 12px;
+  }
+
+  .counter .value {
+    padding: 3px 10px;
+    min-width: 40px;
+    font-size: 14px;
+  }
+
+  .reset-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
+
+  .status-message {
+    font-size: 18px;
+    padding: 6px 15px;
   }
 }

@@ -1,0 +1,144 @@
+.keyboard-help {
+  margin: 15px 0;
+  max-width: 600px;
+  width: 100%;
+}
+
+.keyboard-help details {
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.keyboard-help details:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.keyboard-help details[open] {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.keyboard-help summary {
+  font-size: 14px;
+  font-weight: 500;
+  user-select: none;
+  outline: none;
+}
+
+.keyboard-help summary:focus {
+  outline: 2px solid #4a90e2;
+  outline-offset: 2px;
+}
+
+.shortcuts-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shortcut kbd {
+  background: #fff;
+  border: 1px solid #aaa;
+  border-radius: 3px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+  padding: 2px 6px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: bold;
+  min-width: 24px;
+  text-align: center;
+  display: inline-block;
+}
+
+.shortcut span {
+  color: #555;
+}
+
+.shortcut .note {
+  font-style: italic;
+  font-size: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .keyboard-help details {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: #555;
+  }
+
+  .keyboard-help details:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .keyboard-help details[open] {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .shortcut kbd {
+    background: #333;
+    border-color: #666;
+    color: #fff;
+  }
+
+  .shortcut span {
+    color: #ccc;
+  }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .keyboard-help {
+    margin: 10px 0;
+  }
+
+  .keyboard-help details {
+    padding: 8px;
+  }
+
+  .keyboard-help summary {
+    font-size: 13px;
+  }
+
+  .shortcuts-list {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .shortcut kbd {
+    padding: 1px 4px;
+    font-size: 11px;
+    min-width: 20px;
+  }
+
+  .shortcut .note {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .keyboard-help details {
+    padding: 6px;
+  }
+
+  .keyboard-help summary {
+    font-size: 12px;
+  }
+
+  .shortcuts-list {
+    font-size: 11px;
+  }
+
+  .shortcut {
+    flex-wrap: wrap;
+  }
+}

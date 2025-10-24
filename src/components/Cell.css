@@ -9,7 +9,9 @@
   font-size: 14px;
   cursor: pointer;
   user-select: none;
-  transition: all 0.1s;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .cell.hidden {
@@ -22,51 +24,152 @@
 
 .cell.hidden:hover {
   background: linear-gradient(135deg, #d0d0d0 0%, #b0b0b0 100%);
+  transform: scale(1.05);
+}
+
+.cell.hidden:active {
+  transform: scale(0.95);
 }
 
 .cell.revealed {
   background: #e0e0e0;
   border: 1px solid #999;
   cursor: default;
+  animation: revealCell 0.2s ease;
+}
+
+@keyframes revealCell {
+  from {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .cell.mine {
   background: #ff6b6b;
+  animation: mineExplode 0.3s ease;
+}
+
+@keyframes mineExplode {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .cell.flagged {
   font-size: 18px;
+  animation: flagPlace 0.2s ease;
 }
 
-/* Number colors (classic Minesweeper style) */
+@keyframes flagPlace {
+  0% {
+    transform: scale(0.5) rotate(-20deg);
+  }
+  50% {
+    transform: scale(1.2) rotate(10deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Accessible number colors (colorblind-friendly) */
+/* Using high contrast colors that work for various types of colorblindness */
 .cell.number-1 {
-  color: #0000ff;
+  color: #0066cc; /* Blue - safe for all types */
+  font-weight: 900;
 }
 
 .cell.number-2 {
-  color: #008000;
+  color: #228b22; /* Green - adjusted for deuteranopia */
+  font-weight: 900;
 }
 
 .cell.number-3 {
-  color: #ff0000;
+  color: #dc143c; /* Red - adjusted for protanopia */
+  font-weight: 900;
 }
 
 .cell.number-4 {
-  color: #000080;
+  color: #4b0082; /* Indigo - dark purple */
+  font-weight: 900;
 }
 
 .cell.number-5 {
-  color: #800000;
+  color: #a0522d; /* Brown - sienna */
+  font-weight: 900;
 }
 
 .cell.number-6 {
-  color: #008080;
+  color: #008b8b; /* Teal - dark cyan */
+  font-weight: 900;
 }
 
 .cell.number-7 {
-  color: #000000;
+  color: #000000; /* Black */
+  font-weight: 900;
 }
 
 .cell.number-8 {
-  color: #808080;
+  color: #696969; /* Dim gray */
+  font-weight: 900;
+}
+
+/* Mobile responsive cell sizes */
+@media (max-width: 768px) {
+  .cell {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .cell.flagged {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cell {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .cell.flagged {
+    font-size: 14px;
+  }
+}
+
+/* Extra small screens (small phones) */
+@media (max-width: 380px) {
+  .cell {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+
+  .cell.flagged {
+    font-size: 12px;
+  }
+}
+
+/* Focus styles for keyboard navigation */
+.cell:focus {
+  outline: 3px solid #4a90e2;
+  outline-offset: 2px;
+  z-index: 10;
+}
+
+.cell:focus:not(:focus-visible) {
+  outline: none;
 }

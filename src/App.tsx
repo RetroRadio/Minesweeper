@@ -8,6 +8,7 @@ import Board from './components/Board';
 import DifficultySelector from './components/DifficultySelector';
 import GameInfo from './components/GameInfo';
 import StatsDisplay from './components/StatsDisplay';
+import KeyboardHelp from './components/KeyboardHelp';
 import './App.css';
 
 // Import test utility for development/testing (available in browser console)
@@ -79,6 +80,31 @@ function App() {
 
     saveResult();
   }, [status, userId, difficulty, timer]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      // R key - Reset game
+      if (e.key === 'r' || e.key === 'R') {
+        resetGame();
+      }
+      // 1, 2, 3 keys - Change difficulty
+      else if (e.key === '1' && status !== 'playing') {
+        handleDifficultyChange('beginner');
+      } else if (e.key === '2' && status !== 'playing') {
+        handleDifficultyChange('intermediate');
+      } else if (e.key === '3' && status !== 'playing') {
+        handleDifficultyChange('expert');
+      }
+      // N key - New game (same as reset)
+      else if (e.key === 'n' || e.key === 'N') {
+        resetGame();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [difficulty, status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Reset game
   const resetGame = () => {
@@ -287,6 +313,8 @@ function App() {
       {userStats && (
         <StatsDisplay stats={userStats} currentDifficulty={difficulty} />
       )}
+
+      <KeyboardHelp />
 
       <Board
         board={board}

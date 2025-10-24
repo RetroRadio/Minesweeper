@@ -3,6 +3,8 @@
   justify-content: center;
   align-items: center;
   padding: 20px;
+  width: 100%;
+  overflow-x: auto;
 }
 
 .board {
@@ -12,4 +14,35 @@
   background: #c0c0c0;
   padding: 10px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  margin: 0 auto;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .board-container {
+    padding: 10px;
+  }
+
+  .board {
+    padding: 8px;
+    border-width: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .board-container {
+    padding: 5px;
+  }
+
+  .board {
+    padding: 5px;
+    border-width: 2px;
+  }
+}
+
+/* For expert mode on mobile, allow horizontal scroll */
+@media (max-width: 768px) {
+  .board-container {
+    justify-content: flex-start;
+  }
 }
