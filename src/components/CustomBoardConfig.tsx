@@ -67,7 +67,7 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
       </button>
 
       {isOpen && (
-        <div className="custom-config-panel">
+        <div className="custom-config-panel" onClick={(e) => e.stopPropagation()}>
           <h3>Custom Board Configuration</h3>
 
           <div className="config-grid">
@@ -80,6 +80,7 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
                 max={CUSTOM_BOARD_LIMITS.MAX_ROWS}
                 value={rows}
                 onChange={(e) => handleRowsChange(Number(e.target.value))}
+                onClick={(e) => e.stopPropagation()}
                 disabled={disabled}
               />
               <span className="field-hint">
@@ -96,6 +97,7 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
                 max={CUSTOM_BOARD_LIMITS.MAX_COLS}
                 value={cols}
                 onChange={(e) => handleColsChange(Number(e.target.value))}
+                onClick={(e) => e.stopPropagation()}
                 disabled={disabled}
               />
               <span className="field-hint">
@@ -112,6 +114,7 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
                 max={maxMines}
                 value={mines}
                 onChange={(e) => handleMinesChange(Number(e.target.value))}
+                onClick={(e) => e.stopPropagation()}
                 disabled={disabled}
               />
               <span className="field-hint">1-{maxMines}</span>
