@@ -15,7 +15,7 @@ const KeyboardHelp = () => {
             <span>Change Difficulty</span>
           </div>
           <div className="shortcut">
-            <span className="note">Left Click: Reveal | Right Click: Flag | Ctrl+Click: Chord</span>
+            <span className="note">Left Click: Reveal | Right Click: Flag | Click Number: Auto-Chord</span>
           </div>
         </div>
       </details>
