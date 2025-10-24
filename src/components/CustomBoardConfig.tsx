@@ -20,8 +20,17 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
     setMines(config.mines);
   }, [config]);
 
-  const handleRowsChange = (value: number) => {
-    const newRows = Math.max(CUSTOM_BOARD_LIMITS.MIN_ROWS, Math.min(CUSTOM_BOARD_LIMITS.MAX_ROWS, value));
+  const handleRowsChange = (value: string) => {
+    // Allow empty or partial input during typing
+    if (value === '' || value === '0') {
+      setRows(CUSTOM_BOARD_LIMITS.MIN_ROWS);
+      return;
+    }
+
+    const numValue = Number(value);
+    if (isNaN(numValue)) return;
+
+    const newRows = Math.max(CUSTOM_BOARD_LIMITS.MIN_ROWS, Math.min(CUSTOM_BOARD_LIMITS.MAX_ROWS, numValue));
     setRows(newRows);
 
     // Adjust mines if needed
@@ -31,8 +40,17 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
     }
   };
 
-  const handleColsChange = (value: number) => {
-    const newCols = Math.max(CUSTOM_BOARD_LIMITS.MIN_COLS, Math.min(CUSTOM_BOARD_LIMITS.MAX_COLS, value));
+  const handleColsChange = (value: string) => {
+    // Allow empty or partial input during typing
+    if (value === '' || value === '0') {
+      setCols(CUSTOM_BOARD_LIMITS.MIN_COLS);
+      return;
+    }
+
+    const numValue = Number(value);
+    if (isNaN(numValue)) return;
+
+    const newCols = Math.max(CUSTOM_BOARD_LIMITS.MIN_COLS, Math.min(CUSTOM_BOARD_LIMITS.MAX_COLS, numValue));
     setCols(newCols);
 
     // Adjust mines if needed
@@ -42,9 +60,18 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
     }
   };
 
-  const handleMinesChange = (value: number) => {
+  const handleMinesChange = (value: string) => {
+    // Allow empty or partial input during typing
+    if (value === '' || value === '0') {
+      setMines(CUSTOM_BOARD_LIMITS.MIN_MINES);
+      return;
+    }
+
+    const numValue = Number(value);
+    if (isNaN(numValue)) return;
+
     const maxMines = CUSTOM_BOARD_LIMITS.getMaxMines(rows, cols);
-    const newMines = Math.max(CUSTOM_BOARD_LIMITS.MIN_MINES, Math.min(maxMines, value));
+    const newMines = Math.max(CUSTOM_BOARD_LIMITS.MIN_MINES, Math.min(maxMines, numValue));
     setMines(newMines);
   };
 
@@ -79,7 +106,7 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
                 min={CUSTOM_BOARD_LIMITS.MIN_ROWS}
                 max={CUSTOM_BOARD_LIMITS.MAX_ROWS}
                 value={rows}
-                onChange={(e) => handleRowsChange(Number(e.target.value))}
+                onChange={(e) => handleRowsChange(e.target.value)}
                 onClick={(e) => e.stopPropagation()}
                 disabled={disabled}
               />
@@ -96,7 +123,7 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
                 min={CUSTOM_BOARD_LIMITS.MIN_COLS}
                 max={CUSTOM_BOARD_LIMITS.MAX_COLS}
                 value={cols}
-                onChange={(e) => handleColsChange(Number(e.target.value))}
+                onChange={(e) => handleColsChange(e.target.value)}
                 onClick={(e) => e.stopPropagation()}
                 disabled={disabled}
               />
@@ -113,7 +140,7 @@ const CustomBoardConfig = ({ config, onConfigChange, disabled }: CustomBoardConf
                 min={CUSTOM_BOARD_LIMITS.MIN_MINES}
                 max={maxMines}
                 value={mines}
-                onChange={(e) => handleMinesChange(Number(e.target.value))}
+                onChange={(e) => handleMinesChange(e.target.value)}
                 onClick={(e) => e.stopPropagation()}
                 disabled={disabled}
               />
