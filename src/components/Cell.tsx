@@ -10,13 +10,14 @@ interface CellProps {
 
 const Cell = ({ cell, onLeftClick, onRightClick, onChordClick }: CellProps) => {
   const handleClick = (e: React.MouseEvent) => {
-    // Middle click or Ctrl+Click on revealed cell = chord click
-    if ((e.button === 1 || (e.button === 0 && e.ctrlKey)) && cell.isRevealed && cell.neighborMines > 0) {
+    // Ctrl+Click on revealed cell = chord click
+    if (e.button === 0 && e.ctrlKey && cell.isRevealed && cell.neighborMines > 0) {
       e.preventDefault();
       if (onChordClick) {
         onChordClick(cell.row, cell.col);
       }
-    } else if (e.button === 0 && !cell.isRevealed && !cell.isFlagged) {
+    } else if (e.button === 0 && !e.ctrlKey && !cell.isRevealed && !cell.isFlagged) {
+      // Regular left click on unrevealed cell
       onLeftClick(cell.row, cell.col);
     }
   };
@@ -29,7 +30,13 @@ const Cell = ({ cell, onLeftClick, onRightClick, onChordClick }: CellProps) => {
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button === 1) {
+    // Middle click on revealed cell = chord click
+    if (e.button === 1 && cell.isRevealed && cell.neighborMines > 0) {
+      e.preventDefault();
+      if (onChordClick) {
+        onChordClick(cell.row, cell.col);
+      }
+    } else if (e.button === 1) {
       e.preventDefault(); // Prevent default middle-click behavior
     }
   };
