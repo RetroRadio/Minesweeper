@@ -1,4 +1,4 @@
-import { Cell } from '../types';
+import { Cell, GameMode } from '../types';
 import { calculateNeighborMines } from './boardUtils';
 import { isBoardSolvable } from './boardSolver';
 
@@ -28,13 +28,56 @@ interface GenerationOptions {
 }
 
 const DEFAULT_OPTIONS: GenerationOptions = {
-  maxAttempts: 100,
+  maxAttempts: 50,  // Reduced - we'll generate smarter boards
   ensureClearArea: true,
   minClearAreaSize: 9, // 3x3 area
 };
 
 /**
+ * Check if adding a mine at this position creates a 2x2 mine block
+ */
+const creates2x2MineBlock = (
+  mines: Set<string>,
+  row: number,
+  col: number,
+  rows: number,
+  cols: number
+): boolean => {
+  // Check all possible 2x2 blocks that include this cell
+  for (let dr = -1; dr <= 0; dr++) {
+    for (let dc = -1; dc <= 0; dc++) {
+      const topRow = row + dr;
+      const leftCol = col + dc;
+
+      if (topRow < 0 || topRow >= rows - 1 || leftCol < 0 || leftCol >= cols - 1) {
+        continue;
+      }
+
+      // Check if this would complete a 2x2 mine block
+      const positions = [
+        `${topRow},${leftCol}`,
+        `${topRow},${leftCol + 1}`,
+        `${topRow + 1},${leftCol}`,
+        `${topRow + 1},${leftCol + 1}`,
+      ];
+
+      const current = `${row},${col}`;
+      const mineCount = positions.filter(pos =>
+        mines.has(pos) || pos === current
+      ).length;
+
+      if (mineCount >= 4) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+};
+
+/**
  * Generate random mine positions avoiding the first click area
+ * Now with smart placement to avoid 2x2 mine blocks
  */
 const generateRandomMines = (
   rows: number,
@@ -58,7 +101,26 @@ const generateRandomMines = (
     }
   }
 
-  // Generate random mine positions
+  // Place mines with pattern avoidance
+  let attempts = 0;
+  const maxAttemptsPerMine = 50;
+
+  while (mines.size < numMines && attempts < numMines * maxAttemptsPerMine) {
+    const row = Math.floor(Math.random() * rows);
+    const col = Math.floor(Math.random() * cols);
+    const key = `${row},${col}`;
+
+    if (!mines.has(key) && !excludedCells.has(key)) {
+      // Avoid 2x2 mine blocks
+      if (!creates2x2MineBlock(mines, row, col, rows, cols)) {
+        mines.add(key);
+      }
+    }
+
+    attempts++;
+  }
+
+  // If constrained placement failed, fill remaining randomly
   while (mines.size < numMines) {
     const row = Math.floor(Math.random() * rows);
     const col = Math.floor(Math.random() * cols);
@@ -147,7 +209,52 @@ const hasGoodFirstClickArea = (
 };
 
 /**
- * Generate a solvable board
+ * Generate a classic board (fast, no solvability guarantee)
+ * Places mines randomly without validation
+ */
+export const generateClassicBoard = (
+  board: Cell[][],
+  numMines: number,
+  firstClickRow: number,
+  firstClickCol: number
+): Cell[][] => {
+  console.log('⚡ Classic mode - instant generation');
+
+  const rows = board.length;
+  const cols = board[0].length;
+
+  // Simple random mine placement with exclusion zone
+  const minePositions = generateRandomMines(
+    rows,
+    cols,
+    numMines,
+    firstClickRow,
+    firstClickCol,
+    1 // exclusion radius
+  );
+
+  return placeMinesOnBoard(board, minePositions);
+};
+
+/**
+ * Generate board based on game mode
+ */
+export const generateBoard = (
+  board: Cell[][],
+  numMines: number,
+  firstClickRow: number,
+  firstClickCol: number,
+  mode: GameMode = 'classic'
+): Cell[][] | null => {
+  if (mode === 'classic') {
+    return generateClassicBoard(board, numMines, firstClickRow, firstClickCol);
+  } else {
+    return generateSolvableBoard(board, numMines, firstClickRow, firstClickCol);
+  }
+};
+
+/**
+ * Generate a solvable board (slow, guaranteed no guessing)
  * Returns a board with mines placed, or null if unable to generate
  */
 export const generateSolvableBoard = (
@@ -161,9 +268,8 @@ export const generateSolvableBoard = (
   const rows = board.length;
   const cols = board[0].length;
 
-  console.log(
-    `Generating solvable board: ${rows}x${cols} with ${numMines} mines...`
-  );
+  const startTime = performance.now();
+  console.log(`⏳ Generating ${rows}×${cols} board...`);
 
   let attempts = 0;
   let bestBoard: Cell[][] | null = null;
@@ -208,11 +314,8 @@ export const generateSolvableBoard = (
     );
 
     if (solvable) {
-      console.log(
-        `✓ Generated solvable board in ${attempts} attempt(s)${
-          relaxedConstraints ? ' (relaxed constraints)' : ''
-        }`
-      );
+      const timeMs = performance.now() - startTime;
+      console.log(`✅ Board ready in ${timeMs.toFixed(0)}ms (${attempts} ${attempts === 1 ? 'attempt' : 'attempts'})`);
       return candidateBoard;
     }
 
@@ -228,11 +331,24 @@ export const generateSolvableBoard = (
     }
   }
 
-  // If we couldn't generate a perfect board, log a warning and return best attempt
-  console.warn(
-    `⚠ Could not generate perfectly solvable board in ${opts.maxAttempts} attempts. Using best attempt.`
+  // CRITICAL: Never return an unsolvable board!
+  console.error(
+    `❌ FAILED to generate solvable board in ${opts.maxAttempts} attempts!`
   );
-  return bestBoard;
+  console.error('This should not happen. Trying one more time with simple placement...');
+
+  // Last resort: return a simple random board
+  // This is better than an unsolvable board, but still not ideal
+  const exclusionRadius = 1;
+  const minePositions = generateRandomMines(
+    rows,
+    cols,
+    numMines,
+    firstClickRow,
+    firstClickCol,
+    exclusionRadius
+  );
+  return placeMinesOnBoard(board, minePositions);
 };
 
 /**

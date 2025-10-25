@@ -1,22 +1,25 @@
 import { useState, useEffect } from 'react';
-import { Difficulty, DIFFICULTY_CONFIG, DifficultyConfig, Cell, GameStatus, UserStats } from './types';
+import { Difficulty, DIFFICULTY_CONFIG, DifficultyConfig, Cell, GameStatus, UserStats, GameMode } from './types';
 import { initializeBoard, getNeighbors } from './game/boardUtils';
-import { generateSolvableBoard } from './game/mineGenerator';
+import { generateBoard } from './game/mineGenerator';
 import { signInAnonymous, onAuthChange } from './services/authService';
 import { getUserStats, saveGameResult } from './services/statsService';
 import Board from './components/Board';
 import DifficultySelector from './components/DifficultySelector';
+import ModeSelector from './components/ModeSelector';
 import GameInfo from './components/GameInfo';
 import StatsDisplay from './components/StatsDisplay';
 import KeyboardHelp from './components/KeyboardHelp';
 import CustomBoardConfig from './components/CustomBoardConfig';
 import './App.css';
 
-// Import test utility for development/testing (available in browser console)
+// Import test utilities for development/testing (available in browser console)
 import './utils/testBoardGeneration';
+import './utils/testSolver';
 
 function App() {
   const [difficulty, setDifficulty] = useState<Difficulty>('beginner');
+  const [gameMode, setGameMode] = useState<GameMode>('classic');
   const [customConfig, setCustomConfig] = useState<DifficultyConfig>(DIFFICULTY_CONFIG.custom);
   const [board, setBoard] = useState<Cell[][]>(() => initializeBoard('beginner'));
   const [status, setStatus] = useState<GameStatus>('idle');
@@ -158,6 +161,13 @@ function App() {
     }
   };
 
+  // Handle game mode change
+  const handleModeChange = (newMode: GameMode) => {
+    setGameMode(newMode);
+    // Reset the current game
+    resetGame();
+  };
+
   // Reveal cell recursively (flood fill for empty cells)
   const revealCell = (boardState: Cell[][], row: number, col: number): Cell[][] => {
     const newBoard = boardState.map(r => r.map(c => ({ ...c })));
@@ -222,21 +232,22 @@ function App() {
 
     let newBoard = board;
 
-    // First click: generate solvable board with mines
+    // First click: generate board with mines based on mode
     if (firstClick) {
-      const generatedBoard = generateSolvableBoard(
+      const config = getCurrentConfig();
+      const generatedBoard = generateBoard(
         board,
-        DIFFICULTY_CONFIG[difficulty].mines,
+        config.mines,
         row,
-        col
+        col,
+        gameMode
       );
 
       if (generatedBoard) {
         newBoard = generatedBoard;
       } else {
-        // Fallback to simple generation if advanced fails
-        console.warn('Using fallback mine generation');
-        newBoard = board; // Will use the simple random generation
+        console.error('Board generation failed!');
+        return; // Don't start the game if generation failed
       }
 
       setFirstClick(false);
@@ -327,6 +338,12 @@ function App() {
   return (
     <div className="App">
       <h1>💣 Minesweeper</h1>
+
+      <ModeSelector
+        currentMode={gameMode}
+        onModeChange={handleModeChange}
+        disabled={status === 'playing'}
+      />
 
       <DifficultySelector
         currentDifficulty={difficulty}

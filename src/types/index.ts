@@ -1,6 +1,9 @@
 // Game difficulty levels
 export type Difficulty = 'beginner' | 'intermediate' | 'expert' | 'custom';
 
+// Game mode
+export type GameMode = 'classic' | 'noGuess';
+
 // Configuration for each difficulty level
 export interface DifficultyConfig {
   rows: number;
